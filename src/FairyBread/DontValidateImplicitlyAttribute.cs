@@ -8,6 +8,7 @@ namespace FairyBread;
 [AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
 public class DontValidateImplicitlyAttribute : ArgumentDescriptorAttribute
 {
+    /// <inheritdoc/>
     protected override void OnConfigure(
         IDescriptorContext context,
         IArgumentDescriptor descriptor,
@@ -17,6 +18,9 @@ public class DontValidateImplicitlyAttribute : ArgumentDescriptorAttribute
     }
 }
 
+/// <summary>
+/// Fluent equivalent of <see cref="DontValidateImplicitlyAttribute"/>.
+/// </summary>
 public static class DontValidateImplicitlyArgumentDescriptorExtensions
 {
     /// <summary>

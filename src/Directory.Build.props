@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>$(MSBuildProjectName)</AssemblyName>
     <RootNamespace>$(MSBuildProjectName)</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 
     <Product>Validation for HotChocolate</Product>
     <Authors>Ben McCallum, Tirion Tools</Authors>

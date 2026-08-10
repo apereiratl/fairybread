@@ -1,7 +1,15 @@
 namespace Microsoft.Extensions.DependencyInjection;
 
+/// <summary>
+/// FairyBread's entry point on the GraphQL request executor builder.
+/// </summary>
 public static class IRequestExecutorBuilderExtensions
 {
+    /// <summary>
+    /// Adds FairyBread, so that arguments are validated by the FluentValidation validators
+    /// registered in DI. Register those separately, for example with
+    /// <c>services.AddValidatorsFromAssemblyContaining&lt;TValidator&gt;()</c>.
+    /// </summary>
     public static IRequestExecutorBuilder AddFairyBread(
         this IRequestExecutorBuilder requestExecutorBuilder,
         Action<IFairyBreadOptions>? configureOptions = null)

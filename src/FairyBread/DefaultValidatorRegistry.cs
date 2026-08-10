@@ -1,7 +1,18 @@
 ﻿namespace FairyBread;
 
+/// <summary>
+/// Builds the implicit validator registry by scanning the service collection for registered
+/// <see cref="IValidator{T}"/> services.
+/// </summary>
 public class DefaultValidatorRegistry : IValidatorRegistry
 {
+    /// <summary>
+    /// Scans <paramref name="services"/> for validator registrations and indexes them by
+    /// validated runtime type.
+    /// </summary>
+    /// <exception cref="FairyBreadException">
+    /// No validators were found and <see cref="IFairyBreadOptions.ThrowIfNoValidatorsFound"/> is set.
+    /// </exception>
     public DefaultValidatorRegistry(IServiceCollection services, IFairyBreadOptions options)
     {
         var validatorResults = new List<AssemblyScanner.AssemblyScanResult>();
@@ -54,6 +65,7 @@ public class DefaultValidatorRegistry : IValidatorRegistry
         }
     }
 
+    /// <inheritdoc/>
     public Dictionary<Type, List<ValidatorDescriptor>> Cache { get; } = new();
 
 }

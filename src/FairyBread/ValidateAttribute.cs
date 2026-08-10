@@ -6,13 +6,20 @@ namespace FairyBread;
 [AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
 public class ValidateAttribute : ArgumentDescriptorAttribute
 {
+    /// <summary>
+    /// The validators to add for the annotated argument.
+    /// </summary>
     public Type[] ValidatorTypes;
 
+    /// <summary>
+    /// Instantiates a new <see cref="ValidateAttribute"/>.
+    /// </summary>
     public ValidateAttribute(params Type[] validatorTypes)
     {
         ValidatorTypes = validatorTypes;
     }
 
+    /// <inheritdoc/>
     protected override void OnConfigure(
         IDescriptorContext context,
         IArgumentDescriptor descriptor,
@@ -27,6 +34,9 @@ public class ValidateAttribute : ArgumentDescriptorAttribute
     }
 }
 
+/// <summary>
+/// Fluent equivalents of <see cref="ValidateAttribute"/>.
+/// </summary>
 public static class ValidateArgumentDescriptorExtensions
 {
     /// <summary>

@@ -6,6 +6,7 @@ namespace FairyBread;
 [AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
 public class DontValidateAttribute : ArgumentDescriptorAttribute
 {
+    /// <inheritdoc/>
     protected override void OnConfigure(
         IDescriptorContext context,
         IArgumentDescriptor descriptor,
@@ -15,6 +16,9 @@ public class DontValidateAttribute : ArgumentDescriptorAttribute
     }
 }
 
+/// <summary>
+/// Fluent equivalent of <see cref="DontValidateAttribute"/>.
+/// </summary>
 public static class DontValidateArgumentDescriptorExtensions
 {
     /// <summary>

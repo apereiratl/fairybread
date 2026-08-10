@@ -1,0 +1,28 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+
+  # Note: HotChocolate and FluentValidation versions live in MSBuild properties in
+  # src/Directory.Build.props, which dependabot doesn't read. It will only pick up the test
+  # project's literal Version attributes. Moving to central package management
+  # (Directory.Packages.props) would bring the rest into scope.
+  - package-ecosystem: nuget
+    directory: /src
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      test-dependencies:
+        patterns:
+          - xunit*
+          - Microsoft.NET.Test.Sdk
+          - Verify*
+          - Moq
+          - Shouldly
+          - coverlet*

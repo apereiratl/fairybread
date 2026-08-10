@@ -1,5 +1,9 @@
 namespace FairyBread;
 
+/// <summary>
+/// Settings for FairyBread, configured via the callback on
+/// <c>AddFairyBread</c>.
+/// </summary>
 public interface IFairyBreadOptions
 {
     /// <summary>

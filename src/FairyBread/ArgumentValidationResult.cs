@@ -1,5 +1,8 @@
 ﻿namespace FairyBread;
 
+/// <summary>
+/// A failed validation of a single argument by a single validator.
+/// </summary>
 public record ArgumentValidationResult
 {
     /// <summary>
@@ -17,6 +20,9 @@ public record ArgumentValidationResult
     /// </summary>
     public ValidationResult Result { get; }
 
+    /// <summary>
+    /// Instantiates a new <see cref="ArgumentValidationResult"/>.
+    /// </summary>
     public ArgumentValidationResult(
         string argumentName,
         IValidator validator,

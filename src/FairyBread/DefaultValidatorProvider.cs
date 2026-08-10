@@ -1,15 +1,26 @@
 namespace FairyBread;
 
+/// <summary>
+/// Resolves each validator the injector associated with an argument from the request's
+/// service provider, giving those marked <see cref="IRequiresOwnScopeValidator"/> their own scope.
+/// </summary>
 public class DefaultValidatorProvider : IValidatorProvider
 {
+    /// <summary>
+    /// The registry of implicit validators, keyed by validated runtime type.
+    /// </summary>
     protected readonly IValidatorRegistry ValidatorRegistry;
 
+    /// <summary>
+    /// Instantiates a new <see cref="DefaultValidatorProvider"/>.
+    /// </summary>
     public DefaultValidatorProvider(
         IValidatorRegistry validatorRegistry)
     {
         ValidatorRegistry = validatorRegistry;
     }
 
+    /// <inheritdoc/>
     public virtual IEnumerable<ResolvedValidator> GetValidators(IMiddlewareContext context, IInputValueDefinition argument)
     {
         var feature = argument.Features.Get<FairyBreadFieldFeature>();

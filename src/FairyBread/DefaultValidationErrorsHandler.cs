@@ -1,9 +1,16 @@
 ﻿namespace FairyBread;
 
+/// <summary>
+/// Reports one GraphQL error per validation failure. Subclass and override
+/// <see cref="CreateErrorBuilder"/> to change the shape of those errors.
+/// </summary>
 public class DefaultValidationErrorsHandler : IValidationErrorsHandler
 {
     private readonly IFairyBreadOptions? _options;
 
+    /// <summary>
+    /// Instantiates a new <see cref="DefaultValidationErrorsHandler"/>.
+    /// </summary>
     // Optional so that existing subclasses with an implicit parameterless constructor still compile.
     public DefaultValidationErrorsHandler(IFairyBreadOptions? options = null)
     {
@@ -17,6 +24,7 @@ public class DefaultValidationErrorsHandler : IValidationErrorsHandler
     protected virtual bool IncludeAttemptedValue
         => _options?.IncludeAttemptedValueInErrors ?? true;
 
+    /// <inheritdoc/>
     public virtual void Handle(
         IMiddlewareContext context,
         IEnumerable<ArgumentValidationResult> invalidResults)
@@ -32,6 +40,9 @@ public class DefaultValidationErrorsHandler : IValidationErrorsHandler
         }
     }
 
+    /// <summary>
+    /// Builds the GraphQL error for a single validation failure.
+    /// </summary>
     protected virtual ErrorBuilder CreateErrorBuilder(
         IMiddlewareContext context,
         string argumentName,

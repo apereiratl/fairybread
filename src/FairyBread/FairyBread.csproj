@@ -3,6 +3,8 @@
   <PropertyGroup>
     <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
     <Description>Input validation for HotChocolate. Fork of benmccallum/FairyBread, maintained against current HotChocolate releases.</Description>
+    <!-- Ships the XML docs in the package so consumers get IntelliSense. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>

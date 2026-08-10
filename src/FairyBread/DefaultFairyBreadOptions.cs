@@ -1,5 +1,9 @@
 namespace FairyBread;
 
+/// <summary>
+/// The default <see cref="IFairyBreadOptions"/>. Every member is virtual, so you can subclass
+/// this rather than implement the interface from scratch.
+/// </summary>
 public class DefaultFairyBreadOptions : IFairyBreadOptions
 {
     /// <inheritdoc/>
