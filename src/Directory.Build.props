@@ -29,9 +29,6 @@
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
 
-    <FluentValidationVersion>12.1.1</FluentValidationVersion>
-    <HotChocolateVersion>16.6.0</HotChocolateVersion>
-
     <LibraryTargetFrameworks>net8.0; net9.0; net10.0</LibraryTargetFrameworks>
     <TestTargetFrameworks>net8.0; net9.0; net10.0</TestTargetFrameworks>
   </PropertyGroup>

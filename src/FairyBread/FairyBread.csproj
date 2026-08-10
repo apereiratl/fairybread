@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="FluentValidation" Version="$(FluentValidationVersion)" />
-    <PackageReference Include="HotChocolate.Types" Version="$(HotChocolateVersion)" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="HotChocolate.Types" />
   </ItemGroup>
 
   <ItemGroup>
