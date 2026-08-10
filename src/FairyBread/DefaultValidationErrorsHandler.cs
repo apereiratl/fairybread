@@ -2,6 +2,21 @@
 
 public class DefaultValidationErrorsHandler : IValidationErrorsHandler
 {
+    private readonly IFairyBreadOptions? _options;
+
+    // Optional so that existing subclasses with an implicit parameterless constructor still compile.
+    public DefaultValidationErrorsHandler(IFairyBreadOptions? options = null)
+    {
+        _options = options;
+    }
+
+    /// <summary>
+    /// Whether the rejected input value is reported back to the client.
+    /// Follows <see cref="IFairyBreadOptions.IncludeAttemptedValueInErrors"/>.
+    /// </summary>
+    protected virtual bool IncludeAttemptedValue
+        => _options?.IncludeAttemptedValueInErrors ?? true;
+
     public virtual void Handle(
         IMiddlewareContext context,
         IEnumerable<ArgumentValidationResult> invalidResults)
@@ -30,10 +45,27 @@ public class DefaultValidationErrorsHandler : IValidationErrorsHandler
             .SetExtension("argumentName", argumentName)
             .SetExtension("validatorName", validator.GetType().Name)
             .SetExtension("errorCode", failure.ErrorCode)
-            .SetExtension("errorMessage", failure.ErrorMessage)
-            .SetExtension("attemptedValue", failure.AttemptedValue)
+            .SetExtension("errorMessage", failure.ErrorMessage);
+
+        var placeholderValues = failure.FormattedMessagePlaceholderValues;
+
+        if (IncludeAttemptedValue)
+        {
+            builder = builder.SetExtension("attemptedValue", failure.AttemptedValue);
+        }
+        else
+        {
+            // PropertyValue holds the same rejected value as attemptedValue, so suppressing one
+            // without the other would leak it anyway. The remaining placeholders describe the
+            // rule (MaxLength, ComparisonValue, ...) rather than the input.
+            placeholderValues = placeholderValues?
+                .Where(placeholder => placeholder.Key != "PropertyValue")
+                .ToDictionary(placeholder => placeholder.Key, placeholder => placeholder.Value);
+        }
+
+        builder = builder
             .SetExtension("severity", failure.Severity)
-            .SetExtension("formattedMessagePlaceholderValues", failure.FormattedMessagePlaceholderValues);
+            .SetExtension("formattedMessagePlaceholderValues", placeholderValues);
 
         if (!string.IsNullOrWhiteSpace(failure.PropertyName))
         {

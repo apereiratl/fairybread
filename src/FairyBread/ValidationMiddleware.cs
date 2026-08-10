@@ -43,7 +43,9 @@ internal class ValidationMiddleware
                     ? context.ArgumentValue<object?>(argument.Name)
                     : null;
 
-                if (value != null)
+                // FluentValidation refuses a null root model outright, so a null argument can
+                // only be skipped. Use a non-null GraphQL type to require an argument.
+                if (value is not null)
                 {
                     foreach (var resolvedValidator in resolvedValidators)
                     {

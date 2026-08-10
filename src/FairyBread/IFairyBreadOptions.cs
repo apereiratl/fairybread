@@ -15,4 +15,12 @@ public interface IFairyBreadOptions
     /// The default implementation always returns <c>true</c>.
     /// </summary>
     Func<ObjectTypeConfiguration, ObjectFieldConfiguration, ArgumentConfiguration, bool> ShouldValidateArgument { get; set; }
+
+    /// <summary>
+    /// If true, the rejected input value is reported back to the client in the
+    /// <c>attemptedValue</c> error extension. Set this to <c>false</c> if arguments can carry
+    /// credentials or personal data that shouldn't be echoed into responses or error logs.
+    /// This is <c>true</c> by default to preserve the existing error shape.
+    /// </summary>
+    bool IncludeAttemptedValueInErrors { get; set; }
 }
