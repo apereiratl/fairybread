@@ -44,7 +44,7 @@ internal class ValidationMiddlewareInjector : TypeInterceptor
                 }
                 catch (Exception ex)
                 {
-                    throw new Exception(
+                    throw new FairyBreadException(
                         $"Problem getting runtime type for argument '{argConfig.Name}' " +
                         $"in field '{fieldConfig.Name}' on object type '{objTypeConfig.Name}'.",
                         ex);

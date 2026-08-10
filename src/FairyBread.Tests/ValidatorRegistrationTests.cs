@@ -73,7 +73,7 @@ public class ValidatorRegistrationTests
         var errors = result.ExpectOperationResult().Errors;
         Assert.NotNull(errors);
 
-        var exception = errors!.Select(e => e.Exception).OfType<InvalidOperationException>().FirstOrDefault();
+        var exception = errors!.Select(e => e.Exception).OfType<FairyBreadException>().FirstOrDefault();
         Assert.NotNull(exception);
         Assert.Contains("registered with a factory", exception!.Message);
     }

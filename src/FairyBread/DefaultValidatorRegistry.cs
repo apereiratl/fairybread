@@ -31,8 +31,8 @@ public class DefaultValidatorRegistry : IValidatorRegistry
 
         if (!validatorResults.Any() && options.ThrowIfNoValidatorsFound)
         {
-            throw new Exception($"No validators were found by FairyBread. " +
-                                $"Ensure you're registering your FluentValidation validators for DI.");
+            throw new FairyBreadException("No validators were found by FairyBread. " +
+                                          "Ensure you're registering your FluentValidation validators for DI.");
         }
 
         foreach (var validatorResult in validatorResults)

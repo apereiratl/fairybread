@@ -22,7 +22,7 @@ public class DefaultValidatorProvider : IValidatorProvider
         {
             if (validatorDescriptor.ValidatorType is null)
             {
-                throw new InvalidOperationException(
+                throw new FairyBreadException(
                     $"FairyBread can't resolve a validator for argument '{argument.Name}' because it " +
                     $"was registered with a factory, which hides its concrete type. Register it as " +
                     $"services.AddTransient<IValidator<T>, TValidator>() (and services.AddTransient<TValidator>()), " +
