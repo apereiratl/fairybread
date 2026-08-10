@@ -36,7 +36,7 @@ internal class ValidationMiddlewareInjector : TypeInterceptor
                 List<ValidatorDescriptor> validatorDescs;
                 try
                 {
-                    validatorDescs = DetermineValidatorsForArg(validatorRegistry, argConfig);
+                    validatorDescs = DetermineValidatorsForArg(completionContext, validatorRegistry, argConfig);
                     if (validatorDescs.Count < 1)
                     {
                         continue;
@@ -73,6 +73,7 @@ internal class ValidationMiddlewareInjector : TypeInterceptor
     }
 
     private static List<ValidatorDescriptor> DetermineValidatorsForArg(
+        ITypeCompletionContext completionContext,
         IValidatorRegistry validatorRegistry,
         ArgumentConfiguration argConfig)
     {
@@ -90,7 +91,7 @@ internal class ValidationMiddlewareInjector : TypeInterceptor
         if (feature?.DontValidateImplicitly != true)
         {
             // And if we can figure out the arg's runtime type
-            var argRuntimeType = TryGetArgRuntimeType(argConfig);
+            var argRuntimeType = TryGetArgRuntimeType(completionContext, argConfig);
             if (argRuntimeType is not null)
             {
                 if (validatorRegistry.Cache.TryGetValue(argRuntimeType, out var implicitValidators) &&
@@ -121,6 +122,7 @@ internal class ValidationMiddlewareInjector : TypeInterceptor
     }
 
     private static Type? TryGetArgRuntimeType(
+        ITypeCompletionContext completionContext,
         ArgumentConfiguration argConfig)
     {
         if (argConfig.Parameter?.ParameterType is { } argRuntimeType)
@@ -128,115 +130,48 @@ internal class ValidationMiddlewareInjector : TypeInterceptor
             return argRuntimeType;
         }
 
-        if (argConfig.Type is ExtendedTypeReference extTypeRef)
+        if (argConfig.Type is null ||
+            !completionContext.TryGetType<IInputType>(argConfig.Type, out var inputType))
         {
-            return TryGetRuntimeType(extTypeRef.Type);
+            return null;
         }
 
-        return null;
+        return TryGetRuntimeType(inputType);
     }
 
-    private static Type? TryGetRuntimeType(IExtendedType extType)
+    // Walks the GraphQL type structure and asks each named type for its own runtime type.
+    // ITypeDefinition.RuntimeType is public API on Types.Abstractions, so a scalar can't be
+    // missed the way reflecting over ScalarType<> base types missed the two-arity ones.
+    private static Type? TryGetRuntimeType(IType type)
     {
-        // It's already a runtime type, .Type(typeof(int))
-        if (extType.Kind == ExtendedTypeKind.Runtime)
+        var isNonNull = type.IsNonNullType();
+        var nullableType = type.NullableType();
+
+        if (nullableType.IsListType())
         {
-            return extType.Source;
+            // GraphQL lists don't distinguish List<T> from T[]; arguments bound to a CLR
+            // parameter never reach here, so List<T> is the only shape this can produce.
+            var elementRuntimeType = TryGetRuntimeType(nullableType.ElementType());
+
+            return elementRuntimeType is null
+                ? null
+                : typeof(List<>).MakeGenericType(elementRuntimeType);
         }
 
-        // Array (though not sure what produces this scenario as seems to always be list)
-        if (extType.IsArray)
+        if (nullableType is not ITypeDefinition namedType)
         {
-            if (extType.ElementType is null)
-            {
-                return null;
-            }
-
-            var elementRuntimeType = TryGetRuntimeType(extType.ElementType);
-            if (elementRuntimeType is null)
-            {
-                return null;
-            }
-
-            return Array.CreateInstance(elementRuntimeType, 0).GetType();
+            return null;
         }
 
-        // List
-        if (extType.IsList)
+        var runtimeType = namedType.RuntimeType;
+
+        if (!isNonNull &&
+            runtimeType.IsValueType &&
+            Nullable.GetUnderlyingType(runtimeType) is null)
         {
-            if (extType.ElementType is null)
-            {
-                return null;
-            }
-
-            var elementRuntimeType = TryGetRuntimeType(extType.ElementType);
-            if (elementRuntimeType is null)
-            {
-                return null;
-            }
-
-            return typeof(List<>).MakeGenericType(elementRuntimeType);
+            return typeof(Nullable<>).MakeGenericType(runtimeType);
         }
 
-        // Input object
-        if (typeof(InputObjectType).IsAssignableFrom(extType))
-        {
-            var currBaseType = extType.Type.BaseType;
-            while (currBaseType is not null &&
-                   (!currBaseType.IsGenericType ||
-                    currBaseType.GetGenericTypeDefinition() != typeof(InputObjectType<>)))
-            {
-                currBaseType = currBaseType.BaseType;
-            }
-
-            if (currBaseType is null)
-            {
-                return null;
-            }
-
-            return currBaseType!.GenericTypeArguments[0];
-        }
-
-        // Singular scalar
-        if (typeof(ScalarType).IsAssignableFrom(extType))
-        {
-            var currBaseType = extType.Type.BaseType;
-            while (currBaseType is not null && !IsScalarTypeBase(currBaseType))
-            {
-                currBaseType = currBaseType.BaseType;
-            }
-
-            if (currBaseType is null)
-            {
-                return null;
-            }
-
-            var argRuntimeType = currBaseType.GenericTypeArguments[0];
-            if (argRuntimeType.IsValueType && extType.IsNullable)
-            {
-                return typeof(Nullable<>).MakeGenericType(argRuntimeType);
-            }
-
-            return argRuntimeType;
-        }
-
-        return null;
-    }
-
-    // HC declares scalars against two bases: ScalarType<TRuntime> (IntType, IdType) and
-    // ScalarType<TRuntime, TLiteral> (BooleanType, StringType, and the documented base for
-    // custom scalars). Matching only the single-arity one silently skips validation on the rest.
-    // TRuntime is the first type argument in both.
-    private static bool IsScalarTypeBase(Type type)
-    {
-        if (!type.IsGenericType)
-        {
-            return false;
-        }
-
-        var genericTypeDefinition = type.GetGenericTypeDefinition();
-
-        return genericTypeDefinition == typeof(ScalarType<>) ||
-               genericTypeDefinition == typeof(ScalarType<,>);
+        return runtimeType;
     }
 }

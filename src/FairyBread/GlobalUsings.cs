@@ -8,7 +8,6 @@ global using HotChocolate;
 global using HotChocolate.Configuration;
 global using HotChocolate.Execution.Configuration;
 global using HotChocolate.Features;
-global using HotChocolate.Internal;
 global using HotChocolate.Resolvers;
 global using HotChocolate.Types;
 global using HotChocolate.Types.Descriptors;
