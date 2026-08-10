@@ -20,6 +20,15 @@ public class DefaultValidatorProvider : IValidatorProvider
 
         foreach (var validatorDescriptor in feature.ValidatorDescriptors)
         {
+            if (validatorDescriptor.ValidatorType is null)
+            {
+                throw new InvalidOperationException(
+                    $"FairyBread can't resolve a validator for argument '{argument.Name}' because it " +
+                    $"was registered with a factory, which hides its concrete type. Register it as " +
+                    $"services.AddTransient<IValidator<T>, TValidator>() (and services.AddTransient<TValidator>()), " +
+                    $"or register a built instance, so the concrete type is discoverable.");
+            }
+
             if (validatorDescriptor.RequiresOwnScope)
             {
                 var scope = context.Services.CreateScope(); // disposed by middleware

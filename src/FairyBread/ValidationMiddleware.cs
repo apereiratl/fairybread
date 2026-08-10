@@ -29,19 +29,22 @@ internal class ValidationMiddleware
                 continue;
             }
 
-            var resolvedValidators = _validatorProvider
-                .GetValidators(context, argument)
-                .ToArray();
-            if (resolvedValidators.Length > 0)
+            // Collected inside the try: resolving a validator can create a scope and then throw
+            // on a later one, and those already-created scopes still need disposing.
+            var resolvedValidators = new List<ResolvedValidator>();
+            try
             {
-                try
+                foreach (var resolvedValidator in _validatorProvider.GetValidators(context, argument))
                 {
-                    var value = context.ArgumentValue<object?>(argument.Name);
-                    if (value == null)
-                    {
-                        continue;
-                    }
+                    resolvedValidators.Add(resolvedValidator);
+                }
 
+                var value = resolvedValidators.Count > 0
+                    ? context.ArgumentValue<object?>(argument.Name)
+                    : null;
+
+                if (value != null)
+                {
                     foreach (var resolvedValidator in resolvedValidators)
                     {
                         var validationContext = new ValidationContext<object?>(value);
@@ -59,12 +62,12 @@ internal class ValidationMiddleware
                         }
                     }
                 }
-                finally
+            }
+            finally
+            {
+                foreach (var resolvedValidator in resolvedValidators)
                 {
-                    foreach (var resolvedValidator in resolvedValidators)
-                    {
-                        resolvedValidator.Scope?.Dispose();
-                    }
+                    resolvedValidator.Scope?.Dispose();
                 }
             }
         }

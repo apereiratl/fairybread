@@ -60,6 +60,54 @@ public class RequiresOwnScopeValidatorTests
         await Verifier.Verify(result);
     }
 
+    // Scopes are created as the provider's iterator is enumerated, so a throw partway through
+    // still has to dispose the ones already created.
+    [Fact]
+    public async Task OwnScopes_Are_Disposed_When_Resolution_Throws()
+    {
+        // Arrange
+        var scopeMock = new Mock<IServiceScope>();
+        scopeMock.Setup(x => x.Dispose());
+
+        var executor = await GetRequestExecutorAsync(services =>
+        {
+            services.AddScoped<IValidatorProvider>(sp =>
+                new ThrowingAfterScopeValidatorProvider(
+                    sp.GetRequiredService<IValidatorRegistry>(),
+                    scopeMock.Object));
+        });
+
+        // Act
+        var result = await executor.ExecuteAsync(Query);
+
+        // Assert
+        scopeMock.Verify(x => x.Dispose(), Times.Once);
+        Assert.NotEmpty(result.ExpectOperationResult().Errors!);
+    }
+
+    public class ThrowingAfterScopeValidatorProvider : DefaultValidatorProvider
+    {
+        private readonly IServiceScope _mockScope;
+
+        public ThrowingAfterScopeValidatorProvider(
+            IValidatorRegistry validatorRegistry,
+            IServiceScope mockScope)
+            : base(validatorRegistry)
+        {
+            _mockScope = mockScope;
+        }
+
+        public override IEnumerable<ResolvedValidator> GetValidators(
+            IMiddlewareContext context, IInputValueDefinition argument)
+        {
+            yield return new ResolvedValidator(
+                new RequiresOwnScopeValidator(),
+                _mockScope);
+
+            throw new InvalidOperationException("resolution failed after a scope was created");
+        }
+    }
+
     public class AssertingScopageValidatorProvider : DefaultValidatorProvider
     {
         public AssertingScopageValidatorProvider(IValidatorRegistry validatorRegistry)

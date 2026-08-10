@@ -17,10 +17,16 @@ public class DefaultValidatorRegistry : IValidatorRegistry
                 continue;
             }
 
+            // Factory registrations have neither, and the concrete type can't be known without
+            // invoking the factory, which there's no provider for yet. Those stay unsupported and
+            // are reported by DefaultValidatorProvider if one is actually reached.
+            var implementationType = service.ImplementationType
+                ?? service.ImplementationInstance?.GetType();
+
             validatorResults.Add(
                 new AssemblyScanner.AssemblyScanResult(
                     service.ServiceType,
-                    service.ImplementationType));
+                    implementationType));
         }
 
         if (!validatorResults.Any() && options.ThrowIfNoValidatorsFound)
