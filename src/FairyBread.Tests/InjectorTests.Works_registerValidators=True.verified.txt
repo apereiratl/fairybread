@@ -403,6 +403,28 @@
       }
     },
     {
+      "message": "'' must be equal to 'True'.",
+      "path": [
+        "nullableScalarArgsB"
+      ],
+      "extensions": {
+        "code": "FairyBread_ValidationError",
+        "argumentName": "b",
+        "validatorName": "NullableBoolValidator",
+        "errorCode": "EqualValidator",
+        "errorMessage": "'' must be equal to 'True'.",
+        "attemptedValue": false,
+        "severity": "Error",
+        "formattedMessagePlaceholderValues": {
+          "ComparisonValue": true,
+          "ComparisonProperty": "",
+          "PropertyName": null,
+          "PropertyValue": false,
+          "PropertyPath": ""
+        }
+      }
+    },
+    {
       "message": "'' must be greater than '0'.",
       "path": [
         "nullableScalarArgsC"
@@ -420,6 +442,28 @@
           "ComparisonProperty": "",
           "PropertyName": null,
           "PropertyValue": 0,
+          "PropertyPath": ""
+        }
+      }
+    },
+    {
+      "message": "'' must be equal to 'True'.",
+      "path": [
+        "nullableScalarArgsC"
+      ],
+      "extensions": {
+        "code": "FairyBread_ValidationError",
+        "argumentName": "b",
+        "validatorName": "NullableBoolValidator",
+        "errorCode": "EqualValidator",
+        "errorMessage": "'' must be equal to 'True'.",
+        "attemptedValue": false,
+        "severity": "Error",
+        "formattedMessagePlaceholderValues": {
+          "ComparisonValue": true,
+          "ComparisonProperty": "",
+          "PropertyName": null,
+          "PropertyValue": false,
           "PropertyPath": ""
         }
       }
@@ -699,6 +743,26 @@
     {
       "message": "'' must not be empty.",
       "path": [
+        "scalarArgsB"
+      ],
+      "extensions": {
+        "code": "FairyBread_ValidationError",
+        "argumentName": "b",
+        "validatorName": "BoolValidator",
+        "errorCode": "NotEmptyValidator",
+        "errorMessage": "'' must not be empty.",
+        "attemptedValue": false,
+        "severity": "Error",
+        "formattedMessagePlaceholderValues": {
+          "PropertyName": null,
+          "PropertyValue": false,
+          "PropertyPath": ""
+        }
+      }
+    },
+    {
+      "message": "'' must not be empty.",
+      "path": [
         "scalarArgsC"
       ],
       "extensions": {
@@ -712,6 +776,26 @@
         "formattedMessagePlaceholderValues": {
           "PropertyName": null,
           "PropertyValue": 0,
+          "PropertyPath": ""
+        }
+      }
+    },
+    {
+      "message": "'' must not be empty.",
+      "path": [
+        "scalarArgsC"
+      ],
+      "extensions": {
+        "code": "FairyBread_ValidationError",
+        "argumentName": "b",
+        "validatorName": "BoolValidator",
+        "errorCode": "NotEmptyValidator",
+        "errorMessage": "'' must not be empty.",
+        "attemptedValue": false,
+        "severity": "Error",
+        "formattedMessagePlaceholderValues": {
+          "PropertyName": null,
+          "PropertyValue": false,
           "PropertyPath": ""
         }
       }

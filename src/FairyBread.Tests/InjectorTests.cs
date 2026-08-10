@@ -87,6 +87,41 @@ public class InjectorTests
         await Verifier.Verify(result, verifySettings);
     }
 
+    // HC declares BooleanType and StringType against ScalarType<TRuntime, TLiteral>, while
+    // IntType and IdType use ScalarType<TRuntime>. Matching only the single-arity base made the
+    // injector fail to resolve the runtime type and skip validation entirely, with no error and
+    // no warning. The snapshot above does cover it, but only as an error count, and that count
+    // was re-accepted when it dropped. Assert per argument so a silent skip fails loudly.
+    [Theory]
+    [InlineData("scalarArgsB")]
+    [InlineData("scalarArgsC")]
+    [InlineData("nullableScalarArgsB")]
+    [InlineData("nullableScalarArgsC")]
+    public async Task Should_Validate_Scalar_Args_Declared_By_Schema_Type(string field)
+    {
+        // Arrange
+        var executor = await GetRequestExecutorAsync();
+
+        // Act
+        var result = await executor.ExecuteAsync("query { " + field + "(a: 0, b: false) }");
+
+        // Assert
+        var errors = result.ExpectOperationResult().Errors;
+        Assert.NotNull(errors);
+
+        var validatedArgs = errors!
+            .Where(error => error.Extensions is not null)
+            .Select(error => error.Extensions!.TryGetValue("argumentName", out var name)
+                ? name as string
+                : null)
+            .Where(name => name is not null)
+            .Distinct()
+            .ToArray();
+
+        Assert.Contains("a", validatedArgs);
+        Assert.Contains("b", validatedArgs);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

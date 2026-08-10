@@ -201,9 +201,7 @@ internal class ValidationMiddlewareInjector : TypeInterceptor
         if (typeof(ScalarType).IsAssignableFrom(extType))
         {
             var currBaseType = extType.Type.BaseType;
-            while (currBaseType is not null &&
-                   (!currBaseType.IsGenericType ||
-                    currBaseType.GetGenericTypeDefinition() != typeof(ScalarType<>)))
+            while (currBaseType is not null && !IsScalarTypeBase(currBaseType))
             {
                 currBaseType = currBaseType.BaseType;
             }
@@ -223,5 +221,22 @@ internal class ValidationMiddlewareInjector : TypeInterceptor
         }
 
         return null;
+    }
+
+    // HC declares scalars against two bases: ScalarType<TRuntime> (IntType, IdType) and
+    // ScalarType<TRuntime, TLiteral> (BooleanType, StringType, and the documented base for
+    // custom scalars). Matching only the single-arity one silently skips validation on the rest.
+    // TRuntime is the first type argument in both.
+    private static bool IsScalarTypeBase(Type type)
+    {
+        if (!type.IsGenericType)
+        {
+            return false;
+        }
+
+        var genericTypeDefinition = type.GetGenericTypeDefinition();
+
+        return genericTypeDefinition == typeof(ScalarType<>) ||
+               genericTypeDefinition == typeof(ScalarType<,>);
     }
 }
