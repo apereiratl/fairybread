@@ -18,10 +18,10 @@ public static class IRequestExecutorBuilderExtensions
 
         services.TryAddSingleton<IValidationErrorsHandler, DefaultValidationErrorsHandler>();
 
-        // HC v16 schema services no longer chain to app services, so bridge each
-        // FairyBread service so that the singleton lives on the app side (where
-        // user customizations are registered) and is reachable from schema-build
-        // and request-time code paths via schema services.
+        // HC v16 schema services no longer chain to app services, so the two the type interceptor
+        // reads at build time have to be bridged across. IValidatorProvider and
+        // IValidationErrorsHandler deliberately aren't: field middleware is built from
+        // IResolverContext.Services, so those resolve from request services instead.
         requestExecutorBuilder.ConfigureSchemaServices(schemaServices =>
         {
             schemaServices.AddSingleton<IFairyBreadOptions>(sp =>
@@ -30,12 +30,6 @@ public static class IRequestExecutorBuilderExtensions
             schemaServices.AddSingleton<IValidatorRegistry>(sp =>
                 sp.GetRequiredService<IRootServiceProviderAccessor>()
                     .ServiceProvider.GetRequiredService<IValidatorRegistry>());
-            schemaServices.AddSingleton<IValidatorProvider>(sp =>
-                sp.GetRequiredService<IRootServiceProviderAccessor>()
-                    .ServiceProvider.GetRequiredService<IValidatorProvider>());
-            schemaServices.AddSingleton<IValidationErrorsHandler>(sp =>
-                sp.GetRequiredService<IRootServiceProviderAccessor>()
-                    .ServiceProvider.GetRequiredService<IValidationErrorsHandler>());
         });
 
         requestExecutorBuilder.TryAddTypeInterceptor<ValidationMiddlewareInjector>();
