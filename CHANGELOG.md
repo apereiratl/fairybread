@@ -2,7 +2,9 @@
 
 All notable changes to `Tirion.FairyBread` are documented here. This fork picks up from [benmccallum/fairybread](https://github.com/benmccallum/fairybread), which is no longer published; versions before 13.1.0 are that project's history.
 
-## 13.2.0-rc.1
+## 13.2.0
+
+Published as 13.2.0-rc.1 first and validated against a production schema before release.
 
 ### Fixed
 

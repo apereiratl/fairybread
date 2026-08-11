@@ -1,14 +1,6 @@
-<div align="center">
-  <img alt="fairybread" src="logo.svg" height="200px">
-  <p>
-    Input validation for Hot Chocolate.
-  </p>
-  <p>
-	  <a href="https://github.com/tirion-tools/fairybread/releases"><img alt="GitHub release" src="https://img.shields.io/github/release/tirion-tools/fairybread.svg"></a>
-	  <a href="https://www.nuget.org/packages/Tirion.FairyBread"><img alt="Nuget version" src="https://img.shields.io/nuget/v/Tirion.FairyBread"></a>
-	  <a href="https://www.nuget.org/packages/Tirion.FairyBread"><img alt="NuGet downloads" src="https://img.shields.io/nuget/dt/Tirion.FairyBread"></a>
-  </p>
-</div>
+# FairyBread
+
+Input validation for Hot Chocolate.
 
 ## About this fork
 
@@ -53,6 +45,10 @@ public Task CreateUser(CreateUserInput userInput) { ... }
 
 By default, errors will be written out into the GraphQL execution result in the `Errors` property with one error being reported per failure on a field.
 You can change this behaviour by implementing your own `IValidationErrorsHandler`.
+
+Those errors include the rejected input value, in the `attemptedValue` extension and again as `PropertyValue` inside `formattedMessagePlaceholderValues`. If your arguments can carry passwords, tokens or personal data, set `options.IncludeAttemptedValueInErrors = false` to strip both, so the value isn't echoed back to clients or into your error logs.
+
+FairyBread throws `FairyBreadException` for its own misconfiguration, so you can catch that separately from exceptions raised by Hot Chocolate, FluentValidation or your own validators.
 
 ### Implicit vs explicit configuration
 
@@ -120,13 +116,14 @@ services.AddFairyBread(options =>
 {
     options.ShouldValidateArgument = (objTypeDef, fieldTypeDef, argTypeDef) => ...;
     options.ThrowIfNoValidatorsFound = true/false;
+    options.IncludeAttemptedValueInErrors = true/false;
 });
 ```
 
 You can completely swap in your own concrete implementations of bits with DI.
 These could be based on the default implementations whose methods can be overridden.
 
-See <a href="src/FairyBread.Tests/CustomizationTests.cs">CustomizationTests.cs</a>.
+See [CustomizationTests.cs](https://github.com/tirion-tools/fairybread/blob/main/src/FairyBread.Tests/CustomizationTests.cs).
 
 ## Backlog
 
