@@ -5,13 +5,16 @@
 
   <ItemGroup Label="Library dependencies">
     <PackageVersion Include="FluentValidation" Version="12.1.1" />
-    <PackageVersion Include="HotChocolate.Types" Version="16.6.0" />
+    <!-- 16.7.8 is the first HotChocolate 16 release clear of the Dec 2026 advisories;
+         kept as the library floor so 16.7.8 and 16.8.x apps both work. Tests lift to 16.8.0. -->
+    <PackageVersion Include="HotChocolate.Types" Version="16.7.8" />
   </ItemGroup>
 
   <ItemGroup Label="Test-only dependencies on the same libraries">
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
-    <PackageVersion Include="HotChocolate.Data" Version="16.6.0" />
-    <PackageVersion Include="HotChocolate.Types.CursorPagination" Version="16.6.0" />
+    <PackageVersion Include="HotChocolate.CostAnalysis" Version="16.8.0" />
+    <PackageVersion Include="HotChocolate.Data" Version="16.8.0" />
+    <PackageVersion Include="HotChocolate.Types.CursorPagination" Version="16.8.0" />
   </ItemGroup>
 
   <ItemGroup Label="Test infrastructure">

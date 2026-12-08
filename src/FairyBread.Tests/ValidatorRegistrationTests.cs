@@ -78,6 +78,26 @@ public class ValidatorRegistrationTests
         Assert.Contains("registered with a factory", exception!.Message);
     }
 
+    // Registering the same validator twice (e.g. from multiple assembly scans) must not run
+    // it twice per request.
+    [Fact]
+    public async Task Duplicate_Validator_Registrations_Are_Run_Once()
+    {
+        // Arrange
+        var executor = await GetRequestExecutorAsync(services => services
+            .AddTransient<IValidator<FooInputDto>, FooValidator>()
+            .AddTransient<IValidator<FooInputDto>, FooValidator>()
+            .AddTransient<FooValidator>());
+
+        // Act
+        var result = await executor.ExecuteAsync(Query);
+
+        // Assert
+        var errors = result.ExpectOperationResult().Errors;
+        Assert.NotNull(errors);
+        Assert.Equal(1, errors!.Count(e => e.Message == FooValidator.Message));
+    }
+
 #pragma warning disable CA1822 // Mark members as static
     public class QueryType
     {

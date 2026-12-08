@@ -7,6 +7,10 @@
 
   <ItemGroup>
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <!-- Lift HotChocolate.Types to match the 16.8.0 test packages so CI verifies binary
+         compatibility of the 16.7.8-compiled library against 16.8.0 at runtime. -->
+    <PackageReference Include="HotChocolate.Types" VersionOverride="16.8.0" />
+    <PackageReference Include="HotChocolate.CostAnalysis" />
     <PackageReference Include="HotChocolate.Types.CursorPagination" />
     <PackageReference Include="HotChocolate.Data" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

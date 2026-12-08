@@ -85,6 +85,87 @@ public class RequiresOwnScopeValidatorTests
         Assert.NotEmpty(result.ExpectOperationResult().Errors!);
     }
 
+    // If resolving an own-scope validator throws inside DefaultValidatorProvider (e.g. its
+    // constructor throws), the scope created for it must still be disposed immediately.
+    [Fact]
+    public async Task OwnScope_Is_Disposed_When_Validator_Constructor_Throws()
+    {
+        // Arrange
+        var tracker = new DisposalTracker();
+        var services = new ServiceCollection();
+        services.AddSingleton(tracker);
+        services.AddScoped<TrackedDisposable>();
+        services.AddValidator<ThrowingConstructorOwnScopeValidator, FooInputDto>();
+
+        var executor = await services
+            .AddGraphQL()
+            .AddQueryType<QueryType>()
+            .AddFairyBread()
+            .BuildRequestExecutorAsync();
+
+        // Act
+        var result = await executor.ExecuteAsync(Query);
+
+        // Assert
+        Assert.NotEmpty(result.ExpectOperationResult().Errors!);
+        Assert.Equal(1, tracker.SyncDisposals);
+    }
+
+    // Scoped dependencies that only implement IAsyncDisposable (such as EF Core's DbContext)
+    // should be disposed asynchronously when the validation scope completes.
+    [Fact]
+    public async Task OwnScope_Disposes_AsyncDisposable_Dependencies_Asynchronously()
+    {
+        // Arrange
+        var tracker = new DisposalTracker();
+        var services = new ServiceCollection();
+        services.AddSingleton(tracker);
+        services.AddScoped<TrackedAsyncDisposable>();
+        services.AddValidator<AsyncResourceOwnScopeValidator, FooInputDto>();
+
+        var executor = await services
+            .AddGraphQL()
+            .AddQueryType<QueryType>()
+            .AddFairyBread()
+            .BuildRequestExecutorAsync();
+
+        // Act
+        var result = await executor.ExecuteAsync(Query);
+
+        // Assert
+        var errors = result.ExpectOperationResult().Errors;
+        Assert.True(errors is null || errors.Count == 0);
+        Assert.Equal(1, tracker.AsyncDisposals);
+    }
+
+    // An omitted or null optional argument cannot be validated, so FairyBread should skip it
+    // without creating a scope or instantiating its validators.
+    [Fact]
+    public async Task Null_Argument_Does_Not_Resolve_OwnScope_Validator()
+    {
+        // Arrange
+        var tracker = new DisposalTracker();
+        var services = new ServiceCollection();
+        services.AddSingleton(tracker);
+        services.AddScoped<TrackedAsyncDisposable>();
+        services.AddValidator<AsyncResourceOwnScopeValidator, FooInputDto>();
+
+        var executor = await services
+            .AddGraphQL()
+            .AddQueryType<OptionalQueryType>()
+            .AddFairyBread()
+            .BuildRequestExecutorAsync();
+
+        // Act
+        var result = await executor.ExecuteAsync("query { readOptional }");
+
+        // Assert
+        var errors = result.ExpectOperationResult().Errors;
+        Assert.True(errors is null || errors.Count == 0);
+        Assert.Equal(0, tracker.Constructions);
+        Assert.Equal(0, tracker.AsyncDisposals);
+    }
+
     public class ThrowingAfterScopeValidatorProvider : DefaultValidatorProvider
     {
         private readonly IServiceScope _mockScope;
@@ -215,6 +296,66 @@ public class RequiresOwnScopeValidatorTests
         {
             RuleFor(x => x.SomeInteger)
                 .GreaterThanOrEqualTo(9999);
+        }
+    }
+
+    public class OptionalQueryType
+    {
+        public string ReadOptional(FooInputDto? foo) => $"{foo};";
+    }
+
+    public class DisposalTracker
+    {
+        public int Constructions { get; set; }
+        public int SyncDisposals { get; set; }
+        public int AsyncDisposals { get; set; }
+    }
+
+    public sealed class TrackedDisposable : IDisposable
+    {
+        private readonly DisposalTracker _tracker;
+
+        public TrackedDisposable(DisposalTracker tracker)
+        {
+            _tracker = tracker;
+            _tracker.Constructions++;
+        }
+
+        public void Dispose() => _tracker.SyncDisposals++;
+    }
+
+    public sealed class TrackedAsyncDisposable : IAsyncDisposable
+    {
+        private readonly DisposalTracker _tracker;
+
+        public TrackedAsyncDisposable(DisposalTracker tracker)
+        {
+            _tracker = tracker;
+            _tracker.Constructions++;
+        }
+
+        public ValueTask DisposeAsync()
+        {
+            _tracker.AsyncDisposals++;
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    public class ThrowingConstructorOwnScopeValidator
+        : AbstractValidator<FooInputDto>, IRequiresOwnScopeValidator
+    {
+        public ThrowingConstructorOwnScopeValidator(TrackedDisposable _)
+        {
+            throw new InvalidOperationException("validator construction failed");
+        }
+    }
+
+    public class AsyncResourceOwnScopeValidator
+        : AbstractValidator<FooInputDto>, IRequiresOwnScopeValidator
+    {
+        public AsyncResourceOwnScopeValidator(TrackedAsyncDisposable _)
+        {
+            RuleFor(x => x.SomeInteger).GreaterThan(0);
         }
     }
 }

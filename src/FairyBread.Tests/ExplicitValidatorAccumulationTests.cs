@@ -51,6 +51,30 @@ public class ExplicitValidatorAccumulationTests
         Assert.Equal(1, errors!.Count(e => e.Message == EvenValidator.Message));
     }
 
+    [Fact]
+    public async Task Multiple_ValidateAttributes_Accumulate()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services.AddValidator<EvenValidator, int>();
+        services.AddValidator<PositiveValidator, int>();
+
+        var executor = await services
+            .AddGraphQL()
+            .AddQueryType<MultipleAttributesQuery>()
+            .AddFairyBread()
+            .BuildRequestExecutorAsync();
+
+        // Act
+        var result = await executor.ExecuteAsync("query { read(number: -3) }");
+
+        // Assert
+        var errors = result.ExpectOperationResult().Errors;
+        Assert.NotNull(errors);
+        Assert.Equal(1, errors!.Count(e => e.Message == EvenValidator.Message));
+        Assert.Equal(1, errors!.Count(e => e.Message == PositiveValidator.Message));
+    }
+
     public class AccumulateQueryType : ObjectType
     {
         protected override void Configure(IObjectTypeDescriptor descriptor)
@@ -104,4 +128,14 @@ public class ExplicitValidatorAccumulationTests
             RuleFor(x => x).GreaterThan(0).WithMessage(Message);
         }
     }
+
+#pragma warning disable CA1822 // Mark members as static
+    public class MultipleAttributesQuery
+    {
+        public string Read(
+            [Validate(typeof(EvenValidator))]
+            [Validate(typeof(PositiveValidator))]
+            int number) => number.ToString();
+    }
+#pragma warning restore CA1822
 }

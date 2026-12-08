@@ -122,6 +122,23 @@ public class InjectorTests
         Assert.Contains("b", validatedArgs);
     }
 
+    // Introspection fields like __Type.fields(includeDeprecated: Boolean) must not get
+    // validation middleware attached even when an implicit IValidator<bool> is registered.
+    [Fact]
+    public async Task Should_Not_Validate_Introspection_Fields()
+    {
+        // Arrange
+        var executor = await GetRequestExecutorAsync();
+
+        // Act
+        var result = await executor.ExecuteAsync(
+            """query { __type(name: "QueryI") { fields(includeDeprecated: false) { name } } }""");
+
+        // Assert
+        var errors = result.ExpectOperationResult().Errors;
+        Assert.True(errors is null || errors.Count == 0);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

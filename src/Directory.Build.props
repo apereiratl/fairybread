@@ -29,7 +29,7 @@
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
 
-    <LibraryTargetFrameworks>net8.0; net9.0; net10.0</LibraryTargetFrameworks>
-    <TestTargetFrameworks>net8.0; net9.0; net10.0</TestTargetFrameworks>
+    <LibraryTargetFrameworks>net8.0;net9.0;net10.0;net11.0</LibraryTargetFrameworks>
+    <TestTargetFrameworks>net8.0;net9.0;net10.0;net11.0</TestTargetFrameworks>
   </PropertyGroup>
 </Project>

@@ -43,7 +43,17 @@ public class DefaultValidatorProvider : IValidatorProvider
             if (validatorDescriptor.RequiresOwnScope)
             {
                 var scope = context.Services.CreateScope(); // disposed by middleware
-                var validator = (IValidator)scope.ServiceProvider.GetRequiredService(validatorDescriptor.ValidatorType);
+                IValidator validator;
+                try
+                {
+                    validator = (IValidator)scope.ServiceProvider.GetRequiredService(validatorDescriptor.ValidatorType);
+                }
+                catch
+                {
+                    scope.Dispose();
+                    throw;
+                }
+
                 yield return new ResolvedValidator(validator, scope);
             }
             else

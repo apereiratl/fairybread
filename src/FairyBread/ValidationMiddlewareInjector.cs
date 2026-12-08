@@ -2,13 +2,15 @@ namespace FairyBread;
 
 internal class ValidationMiddlewareInjector : TypeInterceptor
 {
-    private FieldMiddlewareConfiguration? _validationFieldMiddlewareConfig;
+    private static readonly FieldMiddlewareConfiguration s_validationFieldMiddlewareConfig =
+        new(FieldClassMiddlewareFactory.Create<ValidationMiddleware>());
 
     public override void OnBeforeCompleteType(
         ITypeCompletionContext completionContext,
         TypeSystemConfiguration configuration)
     {
-        if (configuration is not ObjectTypeConfiguration objTypeConfig)
+        if (completionContext.IsIntrospectionType ||
+            configuration is not ObjectTypeConfiguration objTypeConfig)
         {
             return;
         }
@@ -61,13 +63,7 @@ internal class ValidationMiddlewareInjector : TypeInterceptor
 
             if (needsValidationMiddleware)
             {
-                if (_validationFieldMiddlewareConfig is null)
-                {
-                    _validationFieldMiddlewareConfig = new FieldMiddlewareConfiguration(
-                        FieldClassMiddlewareFactory.Create<ValidationMiddleware>());
-                }
-
-                fieldConfig.MiddlewareConfigurations.Insert(0, _validationFieldMiddlewareConfig);
+                fieldConfig.MiddlewareConfigurations.Insert(0, s_validationFieldMiddlewareConfig);
             }
         }
     }

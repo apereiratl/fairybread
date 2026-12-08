@@ -3,7 +3,7 @@ namespace FairyBread;
 /// <summary>
 /// Instructs FairyBread to add the given validator/s for the annotated argument.
 /// </summary>
-[AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
+[AttributeUsage(AttributeTargets.Parameter, AllowMultiple = true)]
 public class ValidateAttribute : ArgumentDescriptorAttribute
 {
     /// <summary>
@@ -25,12 +25,7 @@ public class ValidateAttribute : ArgumentDescriptorAttribute
         IArgumentDescriptor descriptor,
         ParameterInfo? parameter)
     {
-        if (parameter?.GetCustomAttribute<ValidateAttribute>() is not ValidateAttribute attr)
-        {
-            return;
-        }
-
-        descriptor.ValidateWith(attr.ValidatorTypes);
+        descriptor.ValidateWith(ValidatorTypes);
     }
 }
 

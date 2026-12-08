@@ -66,15 +66,15 @@ Instead, annotate the validator by having it inherit `IExplicitUsageOnlyValidato
 
 Annotation API:
 
-  * `[Validate(typeof(FooValidator)]` - explicitly add this validator for the argument
+  * `[Validate(typeof(FooValidator))]` - explicitly add this validator for the argument
   * `[DontValidate]` - don't validate this argument at all
-  * `[DontImplicitlyValidate]` - disable implicit validators for the argument
+  * `[DontValidateImplicitly]` - disable implicit validators for the argument
 
 Fluent API:
 
   * `.Argument("foo").ValidateWith<FooValidator>()`
   * `.DontValidate()`
-  * `.DontImplicitlyValidate()`
+  * `.DontValidateImplicitly()`
 
 ### Dealing with multi-threaded execution issues
 
@@ -131,7 +131,7 @@ See issues.
 
 ## Compatibility
 
-FairyBread depends on [HotChocolate.Execution](https://www.nuget.org/packages/HotChocolate.Execution)
+FairyBread depends on [HotChocolate.Types](https://www.nuget.org/packages/HotChocolate.Types)
 which can bring breaking changes from time to time and require a major bump our end. This is also the case
 for FluentValidation.
 Compatibility is listed below. 
@@ -142,7 +142,7 @@ We strive to match Hot Chocolate's supported .NET target frameworks, though this
 
 | HotChocolate | FluentValidation | FairyBread | FairyBread docs |
 | ------------ | ---------------- | ---------- | --------------- |
-|     v16.6.0 |              v12 |         v13 (`Tirion.FairyBread`) | right here |
+|     v16.7.8 |              v12 |         v13 (`Tirion.FairyBread`) | right here |
 |     v15.0.0 |              v11 |         v12 | [/main](https://github.com/benmccallum/fairybread/tree/main) branch upstream |
 |     v14.0.0 |              v10 |         v11 | [/v11/main](https://github.com/benmccallum/fairybread/tree/v10/main) branch |
 |     v13.0.0 |              v10 |         v10 | [/v10/main](https://github.com/benmccallum/fairybread/tree/v10/main) branch |
