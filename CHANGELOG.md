@@ -2,6 +2,25 @@
 
 All notable changes to `Tirion.FairyBread` are documented here. This fork picks up from [benmccallum/fairybread](https://github.com/benmccallum/fairybread), which is no longer published; versions before 13.1.0 are that project's history.
 
+## 13.3.0
+
+### Fixed
+
+- Introspection types (such as `__Type.fields(includeDeprecated: Boolean)`) are now skipped by the validation middleware injector, so registering an implicit validator for a scalar like `bool` no longer attaches validation middleware to introspection fields.
+- Service scopes created for `IRequiresOwnScopeValidator` validators are now disposed immediately if resolving or constructing the validator throws, instead of leaking.
+- Own-scope validators now dispose `IAsyncDisposable` service scopes asynchronously via `DisposeAsync`, avoiding sync-over-async disposal for scoped dependencies like EF Core's `DbContext`.
+- Duplicate DI registrations of the same validator type are now deduplicated in `DefaultValidatorRegistry` so the validator runs once per argument instead of once per registration.
+
+### Changed
+
+- Raised the minimum `HotChocolate.Types` dependency from `16.6.0` to `16.7.8`, moving past the December 2026 HotChocolate security advisories (`GHSA-q2px-7f9g-m4f2`, `GHSA-gv3f-vccx-f644`, and related `< 16.7.8` advisories) while remaining compatible with both `16.7.8` and `16.8.x` applications.
+- Reduced per-request allocations in `ValidationMiddleware`: switched `InvokeAsync` to `ValueTask`, lazily allocated validator and error lists, skipped validator resolution and scope creation for omitted/null arguments, and shared the middleware configuration instance across schemas.
+
+### Added
+
+- Support for `net11.0` alongside `net8.0`, `net9.0`, and `net10.0`.
+- `[Validate]` now allows multiple attributes on the same parameter (`AllowMultiple = true`).
+
 ## 13.2.0
 
 Published as 13.2.0-rc.1 first and validated against a production schema before release.

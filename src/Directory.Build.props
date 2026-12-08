@@ -22,7 +22,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>graphql;hotchocolate;validation;fluentvalidation</PackageTags>
 
-    <Version>13.2.0</Version>
+    <Version>13.3.0</Version>
 
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
